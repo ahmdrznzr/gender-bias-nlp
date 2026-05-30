@@ -1,312 +1,262 @@
+# Testing how reliable NLP methods are for detecting gendered representation in literature
 
 ![19th century literature](images/vintage-books-aligned-in-a-row-showing-worn-covers..jpg)
 
-# Detecting gender bias in literature using NLP techniques
+This project investigates how male and female characters are represented in three nineteenth-century English novels using Natural Language Processing (NLP). The goal is not to “prove” gender bias automatically, but to test what computational methods can reveal, where they fail, and how their results should be interpreted in literary analysis.
 
-## Introduction
+## Corpus
 
-This study investigates the representation of male and female characters in nineteenth-century English literature through Natural Language Processing (NLP) methods. The corpus consists of two novels: *Pride and Prejudice* by Jane Austen and *Jane Eyre* by Charlotte Brontë. The main purpose of the project is not only to identify possible patterns of gender representation, but also to examine how effective computational and quantitative methods are when applied to literary texts.
+The corpus contains three canonical English novels:
 
-The project is divided into two main parts. The first part relies on statistical and lexical analysis. It examines word frequencies, gendered pronoun mentions, and the adjectives and verbs that occur near male and female references. This provides a baseline for exploring whether quantitative linguistic patterns can reveal meaningful differences in characterization.
+- *Pride and Prejudice* - Jane Austen
+- *Jane Eyre* - Charlotte Brontë
+- *Great Expectations* - Charles Dickens
 
-The second part moves beyond surface-level word frequencies by using transformer-based sentence embeddings. In this stage, sentences containing male and female references are represented in a semantic vector space. Dimensionality reduction and clustering are then used to explore whether gendered references tend to appear in different semantic or narrative contexts.
+These books were selected because they contain rich character systems, strong gender dynamics, and different narrative styles. This makes them useful for comparing both literary patterns and methodological behavior across texts.
 
-The main research question is:
+## Research Question
 
-**How are male and female characters represented in *Pride and Prejudice* and *Jane Eyre*, and to what extent can NLP methods capture these differences?**
+**How are male and female characters represented in *Pride and Prejudice*, *Jane Eyre*, and *Great Expectations*, and to what extent can NLP methods capture these differences?**
 
-The project also addresses the following sub-questions:
+The project asks whether gendered representation appears in:
 
-1. Are male and female characters mentioned with different frequencies?
-2. Are male and female characters described differently?
-3. Do male and female characters perform different types of actions?
-4. Is there a difference in sentiment associated with male and female mentions?
-5. Do these patterns differ between *Pride and Prejudice* and *Jane Eyre*?
-6. Can sentence embeddings help identify the semantic and narrative contexts in which male and female characters appear?
-7. How reliable and interpretable are clustering methods when applied to literary sentence embeddings?
-8. To what extent can gendered social roles or representational patterns be observed in the embedding space?
+- frequency of male/female references;
+- adjectives and verbs near gendered references;
+- emotional tone of gendered sentences;
+- semantic spaces created by transformer embeddings;
+- clusters of similar narrative contexts.
 
-Finally, the project reflects on the effectiveness and limitations of these methods in the study of classic literature. Rather than treating computational results as definitive interpretations, the analysis considers them as exploratory tools that can reveal patterns while also requiring critical human interpretation. The conclusion discusses how this approach could be improved in future research through richer character annotation, larger corpora, alternative embedding models, and more advanced methods for evaluating semantic clusters.##A study of gender bias in the 19th century English literature
+## Methodology Overview
 
-## Methodology
+```mermaid
+flowchart TD
+    A[Novels] --> B[Text Cleaning and Sentence Segmentation]
+    B --> C[Gender Reference Detection]
+    C --> D[Pronoun-Based Analysis]
+    C --> E[Character-Name-Based Analysis]
+    D --> F[Lexical Analysis]
+    E --> F
+    F --> G[Frequency, Normalization, Distinctive Words]
+    C --> H[Sentiment Analysis]
+    C --> I[Embedding Analysis]
+    I --> J[MiniLM Sentence Embeddings]
+    I --> K[BERT Mean-Pooled Embeddings]
+    J --> L[Original vs Neutralized Sentences]
+    K --> L
+    L --> M[PCA, Centroid Similarity, K-Means Clustering]
+    G --> N[Interpretation]
+    H --> N
+    M --> N
+    N --> O[Methodological Reflection]
+```
 
-This project uses a mixed computational methodology to investigate gender representation in three nineteenth-century English novels: *Pride and Prejudice*, *Jane Eyre*, and *Great Expectations*. The analysis combines frequency-based lexical methods, sentiment analysis, sentence embeddings, and clustering. The purpose is not to produce a definitive literary interpretation, but to evaluate how far NLP methods can help identify patterns in the representation of male and female characters.
+The analysis is conducted mostly **per book**, rather than only on the aggregated corpus, because the novels differ in authorial style, narrative perspective, and character distribution. Aggregated results are treated only as broad overviews.
 
-### 1. Corpus Selection
+## Part 1 — Lexical and Statistical Analysis
 
-The corpus consists of three canonical nineteenth-century English novels:
+The first phase uses gendered pronouns and character names to identify male- and female-associated sentences. Male pronouns include **he**, **him**, and **his**; female pronouns include **she**, **her**, and **hers**. Character-name detection is treated as a separate layer because names capture explicit identity, while pronouns capture local narrative reference.
 
-- *Pride and Prejudice* by Jane Austen
-- *Jane Eyre* by Charlotte Brontë
-- *Great Expectations* by Charles Dickens
+![Male vs female pronoun mentions](images/mal_vs_female_pronoun.png)
 
-These texts were selected because they contain rich character systems, strong social and gender dynamics, and substantial narrative material involving both male and female characters. Their shared historical period also makes them suitable for comparison, while their different narrative styles allow the project to observe how computational methods behave across different literary contexts.
+![Sentence counts by gender mention](images/Sentence_counts_by_gender.png)
 
-### 2. Text Preprocessing
+### Frequency and Normalized Frequency
 
-The novels were first cleaned by removing metadata, headers, footers, and other non-literary material. The texts were then processed using an NLP pipeline that included sentence segmentation, tokenization, lemmatization, and part-of-speech tagging.
+Adjectives and verbs occurring near gendered references were extracted. Raw frequency counts were then normalized per book so that one gender or one novel would not dominate the results.
 
-Because full novels are long texts, the processing was performed in chunks to avoid memory issues and to make the pipeline more efficient. This allowed the analysis to preserve the structure of the corpus while making it computationally manageable.
+The normalized results showed substantial overlap. Words such as **little**, **good**, **great**, **look**, **ask**, **tell**, and **speak** appear frequently across both male and female contexts. This means simple frequency counts alone do not provide strong evidence of gendered representation.
 
-### 3. Gender Reference Detection
+However, some tendencies appeared:
 
-The first stage of gender identification uses a pronoun-based approach. Male references were identified through pronouns such as **he**, **him**, and **his**, while female references were identified through pronouns such as **she**, **her**, and **hers**.
+- In *Pride and Prejudice*, female-associated verbs such as **feel**, **cry**, and **talk** suggest emotional and social response.
+- In *Jane Eyre*, female-associated adjectives such as **pale**, **mad**, and **cold** suggest bodily or emotional vulnerability, while male-associated adjectives such as **strong**, **large**, and **certain** suggest physical presence or firmness.
+- In *Great Expectations*, male-associated verbs are especially physical and action-oriented, while female-associated adjectives include appearance-related terms such as **beautiful**, **pretty**, and **poor**.
 
-![male vs female pronouns mention](images/mal_vs_female_pronoun.png)
+These findings are suggestive, but not conclusive, because proximity does not guarantee that a word directly describes or belongs to a character.
 
-his method was chosen because it is transparent, reproducible, and easy to inspect. However, it is also limited: pronouns do not capture all references to characters, and they do not distinguish between grammatical roles such as subject and object. For example, in a sentence such as “John takes her to the house,” both male and female references appear, but they occupy different syntactic roles. Therefore, this method captures gendered presence in a sentence rather than precise agency.
+### Distinctive Words
 
-![sendtence counts by gender mention](images/Sentence_counts_by_gender.png)
+Distinctive-word analysis compares which terms are proportionally more associated with one gender than the other. This produced clearer patterns than raw frequency.
 
-As an extension, character names were also considered as a second layer of gender reference detection. This allows explicit character references, such as **Elizabeth**, **Darcy**, **Jane**, **Rochester**, **Pip**, or **Estella**, to be included in the analysis. However, pronoun-based and name-based references are treated as analytically distinct, since pronouns capture local discourse-level reference, while names capture explicit character identity.
+Across the corpus, male-associated terms tended to relate to: **agency**, **authority**, **social position**, **physical action** and **public conduct**.
 
-### 4. Frequency-Based Lexical Analysis
+Female-associated terms tended to relate to: **emotion**, **appearance**, **vulnerability**, **relational roles** and **domestic or embodied experience**.
 
-The first analytical phase examines the adjectives and verbs that occur near male and female references. A context window around each gendered reference was used to extract nearby adjectives and verbs. These extracted words were then counted separately for male- and female-associated contexts.
+Examples include male-distinctive words such as **stern**, **firm**, **resolute**, **claim**, **threaten**, and **pursue** in *Jane Eyre*, and female-distinctive words such as **pale**, **thin**, **grateful**, **consent**, and **embrace**. In *Great Expectations*, male-associated verbs such as **wipe**, **smoke**, **rub**, and **cut** point toward bodily action and material detail, while female-associated words such as **pretty**, **bridal**, **beautiful**, **adopt**, and **love** suggest appearance, relationality, and emotional framing.
 
-This provides a baseline for investigating whether certain descriptive or action-oriented words appear more often around male or female references. The analysis includes:
+These results remain exploratory because ratio-based distinctiveness can exaggerate rare words and preprocessing noise.
 
-- top male-associated adjectives
-- top female-associated adjectives
-- top male-associated verbs
-- top female-associated verbs
+## Sentiment Analysis
 
-This stage is intentionally simple and exploratory. Its main purpose is to observe whether frequency-based methods can reveal meaningful patterns in literary representation.
+Sentiment analysis was applied to sentences containing male or female references. The results showed only small differences between male- and female-associated sentences. The larger difference was between novels rather than between genders: *Pride and Prejudice* had more positive average sentiment than *Jane Eyre*.
 
-### 5. Normalized Frequency Analysis
+This suggests that sentiment is not the strongest tool for detecting literary gender representation. Gendered representation often appears through roles, agency, description, and narrative context rather than simple positive/negative tone.
 
-Raw frequency counts can be misleading because one gender may appear more frequently than the other. To make comparison more balanced, adjective and verb frequencies were normalized by dividing each word count by the total number of extracted words in the corresponding gender category.
+## Part 2 — Embedding-Based Semantic Analysis
 
-The normalized results show which words are most common within male- and female-associated contexts. However, normalization does not necessarily identify which words are distinctive to one gender. It only shows relative frequency within each group.
+The second phase moves beyond word frequencies. Sentences tagged as exclusively **male** or **female** were embedded as vectors and compared in semantic space. Sentences tagged as **none** or **both** were excluded from the main binary embedding comparison because they could not be assigned unambiguously to one gender category.
 
-For this reason, normalized frequency is interpreted as a broad baseline rather than as strong evidence of gendered representation.
+Two embedding approaches were used:
 
-### 6. Distinctive Word Analysis
+1. **MiniLM sentence-transformer**: `all-MiniLM-L6-v2`, optimized for sentence-level semantic similarity.
+2. **BERT**: `bert-base-uncased`, using mean pooling over token embeddings.
 
-To move beyond simple frequency, the project also calculates distinctive words. These are words that occur proportionally more often near one gender than the other.
+This comparison is important because different transformer models encode sentence meaning differently.
 
-For example, a word is considered male-distinctive if it appears relatively more often in male-associated contexts than in female-associated contexts. Similarly, a word is considered female-distinctive if it appears relatively more often in female-associated contexts.
+## MiniLM Findings
 
-This method is useful because it highlights contrastive patterns that may not appear in the most frequent word lists. However, it also has limitations. Distinctiveness scores can be unstable when words occur only a few times, and some noisy tokens may appear due to imperfect preprocessing. Therefore, these results are interpreted as suggestive indicators requiring qualitative validation.
+### Original MiniLM Embeddings
 
-### 7. Sentiment Analysis
+The first MiniLM PCA plot showed an unusually strong separation between male- and female-associated sentences.
 
-The project also applies sentiment analysis at the sentence level. Sentences containing male or female references are assigned sentiment scores, which are then aggregated by gender and by novel.
+![MiniLM original PCA: male/female separation](images/pca_sentence_embedding_gender.png)
 
-The purpose of this step is to examine whether male- and female-associated sentences differ in emotional tone. Positive and negative sentiment scores are used as a rough indicator of affective framing.
+At first, this looked like evidence that male and female references occupied different semantic regions. However, the separation was suspiciously clean. This suggested that the model might be responding not to deeper literary meaning, but to explicit gender markers such as **he**, **she**, **him**, and **her**.
 
-However, sentiment analysis is treated cautiously. Sentiment models are usually trained on modern language and may not be well suited to nineteenth-century literary prose. They may also fail to capture irony, narrative voice, indirect emotion, or complex literary tone. Therefore, sentiment analysis is used as an exploratory method rather than as definitive evidence.
+### Neutralized MiniLM Embeddings
 
-### 8. Transformer-Based Sentence Embeddings
+To test this, gendered pronouns were replaced with the neutral token `PERSON`. After this neutralization, the male/female separation in PCA largely disappeared.
 
-The second major phase of the project moves beyond surface-level word frequencies by using transformer-based sentence embeddings. Each sentence containing a male or female reference is converted into a high-dimensional vector representation.
+![MiniLM neutralized PCA](images/pride_and_prejudice_minilm_neutralized_embedding_gender.png)
 
-Sentence embeddings allow the analysis to compare broader semantic contexts rather than isolated words. This makes it possible to ask whether male and female references tend to appear in different semantic or narrative environments.
+This became one of the most important findings of the project. It shows that the original separation was largely driven by explicit lexical gender markers, not necessarily by deeper semantic differences.
 
-Two types of transformer-based models were considered:
+Centroid similarity supported this interpretation. After neutralization, male and female centroids became very close, with similarities around **0.96–0.97**. This means that once direct gender words were removed, male- and female-associated sentence contexts became highly similar on average.
 
-- a sentence-transformer model optimized for semantic similarity
-- a standard BERT-based model using mean pooling
+### MiniLM Clustering
 
-This comparison is important because different embedding models produce different representations of textual meaning. The project therefore also investigates how model choice affects the interpretation of literary data.
+K-means clustering was then applied. The original embeddings produced more gender-separated clusters, but these were treated as diagnostic rather than conclusive because they still contained explicit gender markers.
 
-### 9. Dimensionality Reduction with PCA
+For neutralized MiniLM embeddings, the elbow method did not give a clear cluster number, so silhouette score and interpretability were used. A value of **k = 4** was selected for neutralized clusters.
 
-Because sentence embeddings are high-dimensional, Principal Component Analysis (PCA) was used to reduce the vectors to two dimensions for visualization.
+The neutralized clusters no longer showed clean gender separation. Instead, they were organized more by narrative function, such as:
 
-PCA does not preserve all information from the original embedding space, but it provides a useful exploratory view of the data. The goal is to observe whether male- and female-associated sentences appear to form different regions, overlap substantially, or cluster according to other factors such as novel, discourse type, or narrative function.
+1- dialogue and reported speech;
+2- social interaction;
+3- movement and physical action;
+4- emotional or moral evaluation;
+5 - domestic or family contexts.
 
-The PCA visualization is therefore interpreted as an exploratory tool, not as direct evidence of gender separation.
+For example, in *Pride and Prejudice*, neutralized clusters were relatively balanced, suggesting shared social and conversational contexts. In *Jane Eyre*, some clusters remained male-skewed around authority, explanation, and bodily presence. In *Great Expectations*, most clusters remained male-dominated, probably because the selected sentences themselves were strongly male-centered due to the novel’s narrative focus on Pip and male social networks.
 
-### 10. Clustering Analysis
+Representative examples from neutralized clustering include:
 
-K-means clustering was applied to the sentence embeddings to identify recurring semantic groupings. The number of clusters was selected using the elbow method, which examines how within-cluster distance decreases as the number of clusters increases.
+> “Elizabeth began to like them herself, when she saw how much affection and solicitude they shewed for Jane.”  
+> *Pride and Prejudice* — female-associated, social/emotional context
 
-The clusters were then inspected in two ways:
+> “He had spoken so sensibly and feelingly of my weakness that I wanted to know something about his strength.”  
+> *Great Expectations* — male-associated, reflective/evaluative context
 
-1. quantitatively, by examining the proportion of male and female references in each cluster;
-2. qualitatively, by reading example sentences from each cluster.
+These examples show that clusters are meaningful as narrative groupings, but not as direct proof of gender bias.
 
-This combination is necessary because clustering is an unsupervised method. The algorithm does not know anything about gender or literary meaning; it only groups sentences based on similarity in embedding space. Therefore, the meaning of each cluster must be interpreted through close reading of representative examples.
+## BERT Findings
 
-### 11. Model Comparison
+BERT behaved differently from MiniLM. The BERT PCA visualizations were generally less sharply separated by gender, even for original sentences. This makes sense because standard BERT is not optimized for sentence similarity in the same way as MiniLM; the sentence vectors were produced by averaging token embeddings.
 
-The project compares the behavior of different embedding models. The sentence-transformer model tends to produce more semantically coherent clusters, while the BERT-based embeddings often produce clusters influenced by surface-level features such as sentence length, dialogue structure, or syntactic form.
+### Original BERT Embeddings
 
-This comparison is methodologically important. It shows that computational conclusions are not independent of model choice. Different models can produce different semantic structures, and therefore different interpretations.
+With original sentences, BERT clusters were less cleanly gender-separated than MiniLM. They often seemed organized by sentence form, dialogue, narration, and syntactic structure.
 
-### 12. Interpretation and Critical Reflection
+In *Pride and Prejudice*, one male-skewed cluster contained sentences about Darcy, social status, marriage, and reputation. A female-skewed cluster contained examples involving Jane, Elizabeth, Lady Catherine, social observation, and emotional response.
 
-The final stage combines the quantitative outputs with qualitative interpretation. The project does not treat computational results as objective truths. Instead, they are interpreted as exploratory signals that can support, challenge, or complicate close reading.
+In *Jane Eyre*, the most interpretable contrast appeared between male-associated clusters involving physical presence and action, and female-associated clusters involving atmosphere, appearance, and emotional description. For example:
 
-The methodology therefore emphasizes both the potential and the limitations of NLP in literary analysis. The methods can reveal patterns in word use, emotional tone, and semantic context, but they cannot fully capture literary meaning, irony, narrative perspective, character complexity, or historical context.
+> “He had a dark face, with stern features and a heavy brow...”  
+> *Jane Eyre* — male-associated, physical description
 
-For this reason, the project treats NLP as a tool for guided exploration rather than as a replacement for humanistic interpretation
+> “Anything more exquisite than her appearance... can scarcely be imagined...”  
+> *Jane Eyre* — female-associated, appearance/atmosphere
 
-## Interpretation of the First Phase: Frequency-Based Adjective and Verb Analysis
+In *Great Expectations*, all BERT original clusters were male-dominated, reflecting the male-centered structure of the selected dataset rather than a clean gender contrast.
 
-The first phase of the analysis examines the adjectives and verbs that occur near male and female references in each novel. This provides a simple quantitative baseline for exploring gender representation. However, the results should be interpreted cautiously, because the method is based on proximity rather than precise syntactic or semantic relations. In other words, a word appearing near a gendered reference does not necessarily mean that it directly describes that character or expresses their action.
+### Neutralized BERT Embeddings
 
-### General Observation
+Neutralized BERT clusters became even less gender-based. They were organized mainly by discourse and narrative function.
 
-Across the three novels, the results show a high degree of overlap between male- and female-associated words. Adjectives such as **little**, **good**, **great**, **last**, **young**, **old**, and **black** appear frequently in both male and female contexts. Similarly, verbs such as **look**, **ask**, **tell**, **speak**, **hear**, **leave**, **sit**, **stand**, and **turn** are common across gender categories.
+In *Pride and Prejudice*, clusters were relatively balanced and centered on social interaction, dialogue, emotional interpretation, and moral judgment.
 
-This suggests that the most frequent words are often general narrative vocabulary rather than strongly gender-specific markers. Therefore, simple frequency counts alone do not provide strong evidence of gendered representation. They are more useful as an initial overview of recurring language patterns.
+In *Jane Eyre*, some clusters remained male-skewed around authority, explanation, bodily presence, and direct interpersonal intensity, but the separation was much weaker than in original MiniLM.
 
-### *Pride and Prejudice*
+In *Great Expectations*, all clusters remained male-dominated, again suggesting that the dataset and novel structure are themselves skewed toward male-associated narrative contexts.
 
-In *Pride and Prejudice*, the adjective lists for male and female references are quite similar. Both include words such as **good**, **little**, **great**, **happy**, **young**, **ill**, **dear**, and **able**. This indicates that the descriptive vocabulary surrounding male and female references is largely shared.
+Representative examples from BERT neutralized clustering include:
 
-The verb lists, however, show some more interesting differences. Female-associated verbs include **feel** with a much higher count than the male list, as well as verbs such as **cry**, **talk**, **persuade**, and **consider**. This may suggest that female references are more often connected to emotional, conversational, and reflective contexts. Male-associated verbs such as **reply**, **believe**, **marry**, **mean**, **suppose**, and **bring** are also social and communicative, but they do not show as strong an emotional tendency as the female-associated list.
+> “Charlotte did not stay much longer, and Elizabeth was then left to reflect on what she had heard.”  
+> *Pride and Prejudice* — female-associated, reflection/social interpretation
 
-A cautious interpretation is that *Pride and Prejudice* does not show a sharp difference in descriptive adjectives, but its verbs suggest that female references may be more frequently linked to feeling, social interaction, and emotional response.
+> “He laughed sardonically, hastily took my hand, and as hastily threw it from him.”  
+> *Jane Eyre* — male-associated, bodily action/interpersonal tension
 
-### *Jane Eyre*
+> “Estella told me we were both to go in, so I took Joe by the coat-cuff...”  
+> *Great Expectations* — male-associated, movement/social interaction
 
-In *Jane Eyre*, the adjective lists show somewhat more visible gendered tendencies. Male-associated adjectives include **large**, **certain**, **old**, **high**, **white**, **black**, **strange**, **strong**, and **dead**. These words suggest physical description, intensity, and authority, although many are still general descriptors.
+## MiniLM vs BERT Comparison
 
-Female-associated adjectives include **long**, **young**, **mad**, **cold**, **pale**, **fine**, **low**, **usual**, and **happy**. Several of these words, especially **mad**, **cold**, and **pale**, point toward bodily condition, vulnerability, or emotional atmosphere. This is more interpretable than the adjective results in *Pride and Prejudice*.
+MiniLM, because it is trained for sentence similarity, produced clearer semantic structures. However, it also produced a visually strong gender separation in the original PCA plot, which disappeared after pronoun neutralization. This shows that sentence-transformer models can be very sensitive to explicit gender markers and therefore, can be misleading.
 
-The verb lists again show overlap, especially with **look**, **ask**, **leave**, **speak**, **hear**, and **sit**. However, male-associated contexts include verbs such as **stand**, **rise**, **lift**, **appear**, and **love**, while female-associated contexts include **draw**, **pass**, **cry**, **send**, and **return**. These differences are suggestive, but not strong enough by themselves to support a definitive claim.
+BERT produced less dramatic separation. Its clusters often reflected dialogue, sentence structure, narration, and syntactic form more than clear gendered semantic roles. This suggests that BERT’s mean-pooled embeddings may be less directly useful for sentence-level literary semantic clustering, but they are valuable as a comparison because they show that model choice changes the result.
 
-Overall, *Jane Eyre* appears to produce more interpretable gendered patterns than *Pride and Prejudice*, especially in the adjective analysis. This may be partly due to the novel’s more intense emotional and bodily descriptions.
+Overall:
 
-### *Great Expectations*
+| Model | Original Sentences | Neutralized Sentences | Main Insight |
+|---|---|---|---|
+| MiniLM | Strong gender separation in PCA | Separation largely disappears | Original separation was strongly driven by gender markers |
+| BERT | Less sharp separation | Mostly discourse/narrative clusters | BERT clusters are more influenced by sentence form and discourse structure |
 
-In *Great Expectations*, the male-associated adjectives are dominated by terms such as **little**, **great**, **good**, **right**, **old**, **strong**, **large**, **black**, **blue**, and **bad**. These include many physical or evaluative descriptors. Female-associated adjectives include **white**, **bad**, **old**, **dead**, **beautiful**, **poor**, **bright**, **pretty**, and **new**. Compared with the male list, the female-associated adjectives include more terms related to appearance and vulnerability, such as **beautiful**, **pretty**, **poor**, and **dead**.
+## Clustering Interpretation
 
-The verb lists in *Great Expectations* are especially action-oriented. Male-associated verbs include **look**, **put**, **tell**, **ask**, **turn**, **shake**, **sit**, **bring**, **hold**, **keep**, **stand**, **throw**, **pull**, and **feel**. Female-associated verbs include many overlapping terms, such as **look**, **tell**, **put**, **ask**, **stand**, **leave**, **speak**, **sit**, **shake**, and **turn**. However, **love** is notably prominent in the female-associated list.
+K-means clustering was used as an exploratory tool, not as a definitive classification method. Different values of **k** were tested. For original embeddings, larger values such as **k = 8** sometimes produced more detailed groups. For neutralized embeddings, the elbow method was unclear, so silhouette score and qualitative interpretability were used, leading to **k = 4** in the main neutralized analysis.
 
-A cautious interpretation is that *Great Expectations* presents a particularly physical and action-heavy verbal environment, especially around male references. Female-associated contexts also include action verbs, but the presence of words such as **love**, **beautiful**, **pretty**, and **poor** suggests a stronger relation to emotional and aesthetic framing.
+The clusters should not be interpreted as objective literary categories. They are groups of vectors that require close reading. Their main value is that they reveal what kinds of narrative situations the models group together.
 
-### Methodological Reflection
+The main clustering result is:
 
-The first phase demonstrates both the usefulness and the limitations of frequency-based analysis. On one hand, it helps identify recurring words and gives an initial overview of gendered linguistic environments. On the other hand, many of the most frequent words are too general to support strong literary interpretation.
+> After removing explicit gender markers, clusters become less gender-separated and more organized around narrative function.
 
-There are also clear signs of preprocessing noise, such as **eld** and **’**, which should be filtered or discussed as limitations. In addition, the method does not distinguish whether a gendered reference is the subject or object of a sentence. For example, a sentence containing both a male and female reference may be counted for both categories, even if only one character is performing the action.
+This means that gender representation in the corpus is not captured by a simple male/female semantic split. Instead, gender appears as a weaker distributional tendency inside broader narrative contexts.
 
-For this reason, the first phase should be presented as a baseline rather than as the main evidence of gender representation. Its main value is that it reveals broad tendencies and motivates the need for more refined methods, such as distinctive-word analysis, syntactic analysis, sentiment analysis, and embedding-based clustering.
+## Main Findings
 
-### Summary
+1. **Frequency-based methods are useful but limited.**  
+   They reveal recurring vocabulary, but many frequent words are general narrative terms. There is no evidence of gender-biased language in the books using frequency based methods. It is useful for exploration and inspection.
 
-The frequency-based analysis suggests that male and female references share much of the same general narrative vocabulary. The strongest tentative patterns are:
+2. **Distinctive words produce stronger lexical signals.**  
+   This analysis had the most concrete results. Male-associated contexts tend to involve agency, authority, physical action, and social position. Female-associated contexts tend to involve emotion, appearance, vulnerability, and relationality. Although it is not enough to make conclusion and it needs more inspection and analysis.
 
-- Female references are often associated with emotional, relational, or bodily terms such as **feel**, **cry**, **pale**, **mad**, **love**, **beautiful**, and **pretty**.
-- Male references are often associated with physical action, social interaction, and evaluative description, including words such as **stand**, **bring**, **strong**, **large**, **reply**, and **marry**.
-- The differences are not uniform across novels and are clearer in some texts than others.
+3. **Sentiment analysis is weak for this task.**  
+   It did not reveal strong gender differences and is limited for nineteenth-century literary prose. The "nltk" sentiment analysis module is not adequate for literature and it needs other methods to explore.
 
-Overall, this phase is valuable as an exploratory baseline, but it does not provide sufficient evidence on its own. Its most important contribution is methodological: it shows that simple quantitative methods can reveal some patterns, but that literary gender representation requires more context-sensitive forms of analysis.
+4. **MiniLM original embeddings produced a striking gender separation.**  
+   But the separation largely disappeared after replacing gendered pronouns with `PERSON`. This finding shows how much Mini-LM model is affected by pronouns and explicit gender mentions.
 
-## Interpretation of Distinctive Words
+5. **Neutralization became a key control experiment.**  
+   It showed that visually persuasive embedding plots can be driven by explicit lexical cues rather than deeper semantic structure. Neutralization produced completely different results, at least in the case of Mini-LM. The difference in the Bert was far less than the Mini-LM.
 
-The distinctive-word analysis suggests that male and female references are often associated with different kinds of descriptive and action-oriented language across the three novels. However, these results should be interpreted as **exploratory patterns** rather than definitive evidence of gender bias. The method is based on word proximity to gendered references, and therefore it does not always capture precise grammatical, semantic, or narrative relations.
+6. **BERT and MiniLM behave differently.**  
+   MiniLM gives clearer sentence-level semantic structure, while BERT produces more diffuse clusters shaped by dialogue, narration, and sentence form. The more technical comparison between models, will show different aspects of these models. In this study, the goal was to see how they create semantic space.
 
-### *Pride and Prejudice*
+7. **Clustering is meaningful only with qualitative inspection.**  
+   The clusters reflect narrative functions more than direct gender categories. 
 
-In *Pride and Prejudice*, male-distinctive adjectives such as **liberal**, **violent**, **disagreeable**, **rich**, **formal**, and **successful** suggest that male references are often connected to social evaluation, status, conduct, and public reputation. By contrast, female-distinctive adjectives such as **uneasy**, **melancholy**, **elegant**, **cheerful**, and **confident** point more toward emotional states, social appearance, and personal disposition.
+## Limitations
 
-A similar contrast appears in the verbs. Male-distinctive verbs such as **establish**, **accuse**, **require**, **confirm**, and **disgrace** suggest social action, judgment, and authority. Female-distinctive verbs such as **blush**, **embrace**, **reflect**, **anticipate**, and **colour** are more connected to emotion, bodily response, and internal reflection.
+This project has several important limitations:
 
-This may indicate that the novel’s gendered representation operates partly through a distinction between **male social agency** and **female emotional or relational experience**.
+- Pronouns do not capture all character references.
+- Pronouns do not distinguish subject from object, so they capture presence rather than agency.
+- Character-name detection has lower coverage and depends on manually selected names.
+- Frequency and proximity do not guarantee grammatical relation.
+- Sentiment tools are not designed for nineteenth-century literary style.
+- PCA is only a two-dimensional projection and can exaggerate apparent separation.
+- Clusters depend on model choice, number of clusters, and qualitative interpretation.
+- Surrounding sentences were not included; each sentence was embedded independently.
 
-### *Jane Eyre*
+The last point is especially important. Literary meaning often depends on surrounding dialogue and narrative context. This project did not include context-window embeddings, so the semantic analysis represents isolated sentences rather than full scenes.
 
-In *Jane Eyre*, the contrast is especially visible in the adjectives. Male-distinctive terms such as **stern**, **firm**, **proud**, **resolute**, and **true** suggest a pattern of male characterization associated with strength, authority, self-command, and moral firmness. Female-distinctive adjectives such as **thin**, **slight**, **ill**, **grateful**, **bent**, and **bare** suggest a stronger association with physical vulnerability, bodily condition, and emotional responsiveness.
+## Conclusion
 
-The verbs show a related pattern. Male-distinctive verbs such as **pursue**, **urge**, **claim**, **threaten**, and **comprehend** imply action, pressure, possession, and control. Female-distinctive verbs such as **consent**, **embrace**, **dislike**, **wash**, and **finish** appear more connected to response, domestic action, or relational positioning.
+The project shows that NLP can support literary analysis by revealing patterns in vocabulary, sentiment, and semantic structure. However, it also shows that computational results can be misleading without careful controls.
 
-This supports a cautious interpretation that male characters are often represented through **agency and force**, whereas female characters are more often represented through **embodied, affective, or responsive contexts**.
+The strongest finding is methodological: the apparent separation between male and female semantic spaces in MiniLM embeddings was largely caused by explicit gender markers. Once those markers were neutralized, the separation disappeared and centroid similarities became very high. This suggests that embedding-based gender analysis must be interpreted cautiously.
 
-### *Great Expectations*
-
-In *Great Expectations*, the male-distinctive verbs are particularly concrete and physical: **wipe**, **smoke**, **rub**, **cut**, **swear**, **bite**, **breathe**, and **eat**. This suggests that male characters are frequently represented through bodily action, labor, habit, and rough physical presence. Male-distinctive adjectives such as **blue**, **cold**, **large**, **black**, **deep**, and **private** also suggest physical description and atmosphere.
-
-Female-distinctive adjectives such as **pretty**, **bridal**, **beautiful**, **graceful**, **mad**, **frightened**, and **ghastly** point toward appearance, marriage, emotional intensity, and vulnerability. Female-distinctive verbs such as **adopt**, **love**, **murmur**, **adore**, **brood**, **sew**, and **withdraw** suggest care, attachment, domestic activity, emotional expression, and withdrawal.
-
-This may indicate that the gendered contrast in *Great Expectations* is less about formal social authority and more about a distinction between **bodily action** and **emotional, domestic, or aesthetic framing**.
-
-## General Interpretation
-
-Overall, the distinctive-word analysis suggests recurring gendered patterns across the corpus. Male references tend to be associated with:
-
-- agency
-- authority
-- social position
-- physical action
-- public conduct
-
-Female references are more often associated with:
-
-- emotion
-- appearance
-- vulnerability
-- relational roles
-- domestic or embodied experience
-
-However, these patterns are not uniform across all novels. *Pride and Prejudice* emphasizes social evaluation and marriage society, *Jane Eyre* emphasizes authority, emotional pressure, and bodily vulnerability, while *Great Expectations* foregrounds physical action, class, domesticity, and appearance.
-
-## Methodological Limitations
-
-Several results also reveal the limitations of the method. Tokens such as **“_”**, **“eld”**, **“’”**, and possibly **“kep”** indicate preprocessing or lemmatization noise. Some words, such as **third**, **second**, **near**, **upper**, or **about**, are not strongly meaningful for gender interpretation.
-
-In addition, distinctive ratios can be unstable when words occur only a few times. For this reason, the results should not be treated as direct proof of gender bias. Instead, they should be understood as computational indicators that require qualitative checking in the original passages.
-
-## Summary
-
-A reliable conclusion is that the distinctive-word analysis reveals suggestive differences in the linguistic contexts surrounding male and female references. Across the novels, male-associated terms more often relate to agency, authority, social action, and physical presence, while female-associated terms more often relate to emotion, appearance, vulnerability, and relational or domestic contexts.
-
-However, because the method relies on proximity-based extraction and ratio-based distinctiveness, the findings should be interpreted as exploratory rather than definitive. They are most useful when combined with close reading and qualitative validation of the original sentences.
-
-## Interpretation of Normalized Frequencies
-
-The per-book normalized frequency analysis provides a more reliable view than the aggregated version, because it preserves the stylistic and narrative differences between *Pride and Prejudice*, *Jane Eyre*, and *Great Expectations*. Normalization allows the comparison of male- and female-associated contexts within each novel by expressing each adjective or verb as a proportion of all extracted words in that gender category.
-
-However, these results should still be interpreted cautiously. Normalized frequency identifies which words are common within each gendered context, but it does not necessarily show which words are distinctive or exclusive to one gender. Many of the most frequent words are general narrative vocabulary.
-
-### *Pride and Prejudice*
-
-In *Pride and Prejudice*, the normalized adjective lists are highly similar across male and female contexts. Words such as **good**, **little**, **great**, **happy**, **last**, **young**, **able**, **ill**, and **dear** appear in both lists. This suggests that the descriptive language surrounding male and female references is largely shared.
-
-The female-associated adjective **little** has a relatively high normalized score, but this should not be overinterpreted without checking the original contexts, since *little* can function in many ways: physical description, emotional tone, affection, or social diminishment.
-
-The verb lists show a more noticeable difference. Female-associated contexts have **feel** as the most frequent normalized verb, with a higher proportion than any male-associated verb. This suggests that female references in *Pride and Prejudice* are more frequently connected with emotion, perception, or internal states. Male-associated verbs such as **leave**, **speak**, **find**, **hear**, **tell**, **reply**, **believe**, and **marry** are strongly social and communicative, but less clearly emotional.
-
-A cautious interpretation is that *Pride and Prejudice* shows little gender separation in basic descriptive vocabulary, but its verb patterns suggest that female references may be more closely associated with feeling and social response.
-
-### *Jane Eyre*
-
-In *Jane Eyre*, the adjective lists show more visible differentiation. Male-associated adjectives include **large**, **certain**, **old**, **high**, **white**, **black**, **strange**, **strong**, and **dead**. These terms suggest physical description, intensity, authority, and atmosphere.
-
-Female-associated adjectives include **little**, **long**, **young**, **mad**, **cold**, **pale**, **fine**, **low**, **usual**, and **happy**. Several of these, especially **mad**, **cold**, and **pale**, point toward bodily condition, vulnerability, or emotional intensity. This makes the adjective results in *Jane Eyre* more interpretable than those in *Pride and Prejudice*.
-
-The normalized verb lists again show overlap, especially around common verbs such as **look**, **ask**, **leave**, **speak**, **hear**, and **sit**. However, male-associated contexts include **stand**, **rise**, **love**, and **feel**, while female-associated contexts include **draw**, **pass**, **let**, **find**, and **like**. These differences are suggestive, but not strong enough alone to support a definitive gender-based claim.
-
-Overall, *Jane Eyre* appears to produce the clearest normalized adjective patterns, particularly around bodily description and emotional atmosphere.
-
-### *Great Expectations*
-
-In *Great Expectations*, male-associated adjectives include **little**, **great**, **good**, **right**, **old**, **strong**, **large**, **black**, **left**, **blue**, **bad**, and **ready**. These terms suggest a mixture of general evaluation, physical description, and narrative action.
-
-Female-associated adjectives include **little**, **white**, **bad**, **old**, **right**, **dead**, **beautiful**, **poor**, **bright**, **pretty**, and **new**. Compared with the male list, the female-associated adjectives include more terms connected to appearance and vulnerability, especially **beautiful**, **pretty**, **poor**, and **dead**.
-
-The verb lists in *Great Expectations* are highly action-oriented for both genders. Male-associated contexts are dominated by **look**, **put**, **tell**, **ask**, **turn**, **shake**, **sit**, **bring**, **hold**, and **hear**. Female-associated contexts share many of the same verbs, but **look** is even more prominent, and **love** appears as the second most frequent normalized female-associated verb.
-
-This suggests that *Great Expectations* has a strongly physical and action-based verbal environment, but female-associated contexts may be more strongly linked to emotional or relational framing through words such as **love**, as well as appearance-related adjectives such as **beautiful** and **pretty**.
-
-### Cross-Novel Interpretation
-
-Across the three novels, the normalized results show that male and female references share a large amount of common narrative vocabulary. Words such as **little**, **good**, **great**, **look**, **ask**, **tell**, **speak**, and **hear** recur across gender categories and novels. This indicates that the most frequent words around gendered references are often not strongly gender-specific.
-
-At the same time, some tendencies emerge:
-
-- In *Pride and Prejudice*, female-associated verbs are especially connected to **feeling and social response**.
-- In *Jane Eyre*, female-associated adjectives more clearly suggest **bodily vulnerability and emotional atmosphere**, while male-associated adjectives suggest **physical presence and firmness**.
-- In *Great Expectations*, male-associated verbs suggest **physical action and narrative movement**, while female-associated adjectives and verbs point more toward **appearance, vulnerability, and emotional relation**.
-
-### Methodological Reflection
-
-The normalized analysis is useful because it avoids the misleading effects of raw frequency counts. However, it still has limitations. The most frequent normalized words are often broad and general, and many are not meaningful enough to support strong literary claims by themselves.
-
-For this reason, normalized frequency should be treated as a baseline method. It shows which words are common within male- and female-associated contexts, but it should be combined with distinctive-word analysis, sentence-level inspection, and embedding-based methods to produce stronger interpretations.
-
-A reliable conclusion is that normalized frequencies reveal broad tendencies and book-specific differences, but they do not provide sufficient evidence on their own. Their main value is to show that gendered representation in these novels is not simply a matter of completely different vocabularies, but of subtle differences in how common descriptive and action words are distributed across narrative contexts.
+Rather than proving gender bias automatically, the project demonstrates how NLP methods can function as exploratory tools. They help generate questions, identify patterns, and expose methodological problems, but they do not replace close reading or critical interpretation.

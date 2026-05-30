@@ -109,7 +109,7 @@ This comparison is important because different transformer models encode sentenc
 
 The first MiniLM PCA plot showed an unusually strong separation between male- and female-associated sentences.
 
-![MiniLM original PCA: male/female separation](images/pca_sentence_embedding_gender.png)
+![MiniLM original PCA: male/female separation](images/pride_and_prejudice_minilm_original_embedding_gender.png)
 
 At first, this looked like evidence that male and female references occupied different semantic regions. However, the separation was suspiciously clean. This suggested that the model might be responding not to deeper literary meaning, but to explicit gender markers such as **he**, **she**, **him**, and **her**.
 
